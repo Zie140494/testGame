@@ -241,8 +241,15 @@ kbd {
 
 /* ── Ответ ───────────────────────────────────────────────────────────── */
 
-.answer {
+.answer-slot {
   flex: 0 0 auto;
+  height: 58px;
+  display: flex;
+  align-items: center;
+}
+
+.answer {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -600,5 +607,6 @@ kbd {
   .controls .btn { flex: 1 1 40%; }
   .btn--ghost { flex: 1 1 100%; }
   .form__row { grid-template-columns: 1fr; }
+  .answer-slot { height: 52px; }
   .topbar__tools .tool:not(.tool--icon) { display: none; }
 }

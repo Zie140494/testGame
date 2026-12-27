@@ -6,6 +6,9 @@
 
   var STORAGE_KEY = 'kinokadr.settings.v1';
 
+  // сколько секунд ответ висит на экране, прежде чем исчезнуть
+  var ANSWER_VISIBLE_MS = 3000;
+
   function $(id) { return document.getElementById(id); }
 
   function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
@@ -207,6 +210,28 @@
       });
     }
 
+    /* ── Ответ на экране ─────────────────────────────────────────────── */
+    var answerTimer = null;
+
+    function showAnswer() {
+      var s = engine.getState();
+      if (!s || !s.revealed) return;
+      els.answerTag.textContent = s.revealed.by === 'correct' ? 'верно' : 'пас';
+      els.answerTag.className = 'answer__tag ' + (s.revealed.by === 'correct' ? 'is-correct' : 'is-pass');
+      els.answerText.textContent = s.revealed.title + ' (' + s.revealed.year + ')';
+      els.answer.hidden = false;
+      if (answerTimer) clearTimeout(answerTimer);
+      answerTimer = setTimeout(function () {
+        els.answer.hidden = true;
+        answerTimer = null;
+      }, ANSWER_VISIBLE_MS);
+    }
+
+    function hideAnswer() {
+      if (answerTimer) { clearTimeout(answerTimer); answerTimer = null; }
+      els.answer.hidden = true;
+    }
+
     /* ── Отрисовка ───────────────────────────────────────────────────── */
     function render() {
       var s = engine.getState();
@@ -234,15 +259,6 @@
         showFrame();
       }
       els.frameCounter.textContent = Math.min(s.frameIndex + 1, s.totalFrames) + ' / ' + s.totalFrames;
-
-      if (s.revealed) {
-        els.answer.hidden = false;
-        els.answerTag.textContent = s.revealed.by === 'correct' ? 'верно' : 'пас';
-        els.answerTag.className = 'answer__tag ' + (s.revealed.by === 'correct' ? 'is-correct' : 'is-pass');
-        els.answerText.textContent = s.revealed.title + ' (' + s.revealed.year + ')';
-      } else {
-        els.answer.hidden = true;
-      }
 
       var showPass = s.phase === 'passWait';
       els.passOverlay.hidden = !showPass;
@@ -371,7 +387,9 @@
     engine.subscribe(function (evt) {
       if (evt.type === 'start') {
         buildHostList();
+        hideAnswer();
       } else if (evt.type === 'reveal') {
+        showAnswer();
         if (evt.payload.by === 'correct') root.GameSound.correct();
         else root.GameSound.pass();
       } else if (evt.type === 'pass-end') {
