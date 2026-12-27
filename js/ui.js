@@ -6,8 +6,8 @@
 
   var STORAGE_KEY = 'kinokadr.settings.v1';
 
-  // сколько секунд ответ висит на экране, прежде чем исчезнуть
-  var ANSWER_VISIBLE_MS = 3000;
+  // за сколько секунд надпись с ответом плавно исчезает
+  var ANSWER_FADE_MS = 5000;
 
   function $(id) { return document.getElementById(id); }
 
@@ -219,17 +219,24 @@
       els.answerTag.textContent = s.revealed.by === 'correct' ? 'верно' : 'пас';
       els.answerTag.className = 'answer__tag ' + (s.revealed.by === 'correct' ? 'is-correct' : 'is-pass');
       els.answerText.textContent = s.revealed.title + ' (' + s.revealed.year + ')';
+
       els.answer.hidden = false;
+      els.answer.classList.remove('is-visible');
+      void els.answer.offsetWidth;   // перезапуск анимации
+      els.answer.classList.add('is-visible');
+
       if (answerTimer) clearTimeout(answerTimer);
       answerTimer = setTimeout(function () {
         els.answer.hidden = true;
+        els.answer.classList.remove('is-visible');
         answerTimer = null;
-      }, ANSWER_VISIBLE_MS);
+      }, ANSWER_FADE_MS + 120);
     }
 
     function hideAnswer() {
       if (answerTimer) { clearTimeout(answerTimer); answerTimer = null; }
       els.answer.hidden = true;
+      els.answer.classList.remove('is-visible');
     }
 
     /* ── Отрисовка ───────────────────────────────────────────────────── */

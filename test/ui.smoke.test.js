@@ -93,7 +93,7 @@ $('startForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancela
 
 ok(!visible('startScreen'), 'стартовый экран скрылся');
 ok(visible('game'), 'игровое поле показано');
-ok($('frameCounter').textContent === '1 / 30', 'счётчик кадров 1 / 15');
+ok($('frameCounter').textContent === '1 / 50', 'счётчик кадров 1 / 15');
 ok($('name0').textContent === 'Анна' && $('name1').textContent === 'Борис', 'имена игроков подставлены');
 ok($('player0').className.indexOf('is-active') >= 0, 'подсвечен активный игрок 1');
 ok($('player1').className.indexOf('is-dim') >= 0, 'второй игрок приглушён');
@@ -106,7 +106,7 @@ key('Enter');
 ok(visible('answer'), 'ответ показан');
 ok($('answerText').textContent === 'Титаник (1997)', 'ответ — «Титаник (1997)»');
 ok($('answerTag').textContent === 'верно', 'пометка «верно»');
-ok($('frameCounter').textContent === '2 / 30', 'показан второй кадр');
+ok($('frameCounter').textContent === '2 / 50', 'показан второй кадр');
 ok($('player1').className.indexOf('is-active') >= 0, 'ход перешёл игроку 2');
 ok($('stats0').textContent.indexOf('✓ 1') >= 0, 'у игрока 1 зачитано угадывание');
 
@@ -124,7 +124,7 @@ ok($('passSeconds').textContent === '2', 'через 3 с осталось 2');
 
 advance(2000);
 ok(!visible('passOverlay'), 'пауза закончилась');
-ok($('frameCounter').textContent === '3 / 30', 'показан новый кадр');
+ok($('frameCounter').textContent === '3 / 50', 'показан новый кадр');
 ok($('player1').className.indexOf('is-active') >= 0, 'ход всё ещё у Бориса');
 
 /* ── Пауза и панель ведущего ─────────────────────────────────────────── */
@@ -139,7 +139,7 @@ ok(!visible('pauseScreen'), 'пауза снята');
 
 key('h');
 ok(visible('hostPanel'), 'панель ведущего открыта');
-ok($('hostList').children.length === 30, 'в панели 15 фильмов');
+ok($('hostList').children.length === 50, 'в панели 15 фильмов');
 ok($('hostCurrent').textContent.indexOf('Крёстный отец') === 0, 'текущий ответ виден ведущему');
 key('h');
 ok(!visible('hostPanel'), 'панель ведущего закрыта');
@@ -158,17 +158,22 @@ ok($('endStats').children.length === 2, 'в статистике две стро
 console.log('\nРеванш');
 key('r');
 ok(!visible('endScreen'), 'финальный экран закрыт');
-ok($('frameCounter').textContent === '1 / 30', 'игра начата заново с первого кадра');
+ok($('frameCounter').textContent === '1 / 50', 'игра начата заново с первого кадра');
 ok($('time0').textContent === '1:00.0', 'таймеры сброшены');
 
-/* ── Ответ исчезает через 3 секунды ─────────────────────────────────── */
-console.log('\nОтвет исчезает через 3 секунды');
+/* ── Ответ плавно исчезает за 5 секунд ──────────────────────────────── */
+console.log('\nОтвет плавно исчезает за 5 секунд');
 key('Enter');
 ok(!$('answer').hidden, 'ответ показан');
 ok($('answer').parentNode.className === 'answer-slot', 'ответ находится в верхнем слоте');
+ok($('answer').className.indexOf('is-visible') >= 0, 'запущена анимация исчезновения');
 
 setTimeout(function () {
-  ok($('answer').hidden, 'ответ исчез через 3 секунды');
+  ok(!$('answer').hidden, 'через 2 секунды ответ ещё на экране (исчезает плавно)');
+}, 2000);
+
+setTimeout(function () {
+  ok($('answer').hidden, 'ответ исчез через 5 секунд');
   console.log('\nПройдено: ' + passed + ', провалено: ' + failed);
   process.exit(failed === 0 ? 0 : 1);
-}, 3400);
+}, 5400);

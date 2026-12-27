@@ -257,7 +257,18 @@ kbd {
   border: 1px solid var(--gold-dim);
   border-radius: var(--radius);
   background: linear-gradient(180deg, rgba(245, 196, 81, .14), rgba(245, 196, 81, .05));
-  animation: answerIn .22s ease-out;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* надпись появляется сразу, а затем плавно исчезает за 5 секунд */
+.answer.is-visible {
+  animation: answerFade 5s ease-in forwards;
+}
+
+@keyframes answerFade {
+  from { opacity: 1; }
+  to   { opacity: 0; }
 }
 
 @keyframes answerIn {
