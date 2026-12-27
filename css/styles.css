@@ -223,6 +223,20 @@ kbd {
 
 .stage__image.is-fading { animation: frameIn .3s ease-out; }
 
+/* Флаги и логотипы — SVG на прозрачном фоне: светлая подложка,
+   иначе белые элементы теряются на тёмном фоне сцены. */
+.stage__frame.is-svg {
+  background: radial-gradient(600px 300px at 50% 0%, rgba(255, 255, 255, .05), transparent 70%), #14141c;
+}
+.stage__frame.is-svg .stage__image {
+  max-width: 70%;
+  max-height: 82%;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, .5);
+  box-sizing: border-box;
+}
+
 @keyframes frameIn {
   from { opacity: 0; transform: scale(.985); }
   to   { opacity: 1; transform: scale(1); }

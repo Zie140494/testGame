@@ -109,6 +109,15 @@
       getFrames: function () { return list.slice(); },
       currentFrame: currentFrame,
 
+      /* Сменить набор (тему). Работает только когда игра не идёт —
+         иначе номера кадров и счёт разъедутся. */
+      setFrames: function (frames) {
+        if (state && (state.phase === 'running' || state.phase === 'passWait')) return false;
+        list = (frames || []).slice();
+        emit('frames', { total: list.length });
+        return true;
+      },
+
       /* Новая игра. */
       start: function () {
         state = {

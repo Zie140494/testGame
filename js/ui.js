@@ -29,7 +29,7 @@
   }
 
   function loadSettings() {
-    var def = { name1: 'Игрок 1', name2: 'Игрок 2', time: 60, pass: 5, runClock: true, muted: false };
+    var def = { name1: 'Игрок 1', name2: 'Игрок 2', time: 60, pass: 5, runClock: true, muted: false, pack: 'movies' };
     try {
       var raw = root.localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -89,12 +89,27 @@
       btnAgain: $('btnAgain'),
       btnMenu: $('btnMenu'),
       form: $('startForm'),
+      inpPack: $('inpPack'),
       inpName1: $('inpName1'),
       inpName2: $('inpName2'),
       inpTime: $('inpTime'),
       inpPass: $('inpPass'),
-      inpRunClock: $('inpRunClock')
+      inpRunClock: $('inpRunClock'),
+      stageFrame: $('stageFrame'),
+      packLabel: $('packLabel'),
+      hostNote: $('hostNote')
     };
+
+    var allPacks = (typeof PACKS !== 'undefined' && PACKS.length) ? PACKS : [];
+    var currentPack = null;
+    var activeFrames = frames;
+
+    function findPack(id) {
+      for (var i = 0; i < allPacks.length; i++) {
+        if (allPacks[i].id === id) return allPacks[i];
+      }
+      return allPacks[0] || null;
+    }
 
     var menuOpen = true;
     var hostOpen = false;
@@ -104,9 +119,42 @@
     var lastTs = 0;
     var lastBeepSecond = -1;
 
+    /* ── Тема (набор карточек) ─────────────────────────────────────────── */
+    function applyPack(pack) {
+      currentPack = pack;
+      activeFrames = pack ? pack.items : frames;
+      // флаги и логотипы — SVG на прозрачном фоне, им нужна светлая подложка
+      var first = activeFrames.length ? (activeFrames[0].image || '') : '';
+      els.stageFrame.classList.toggle('is-svg', /\.svg$/i.test(first));
+      if (els.packLabel) els.packLabel.textContent = pack ? pack.title : 'Кадр';
+      if (els.hostNote) els.hostNote.textContent = pack ? pack.hint : 'Список идёт от лёгких ответов к сложным.';
+      if (engine.setFrames) engine.setFrames(activeFrames);
+      buildHostList();
+    }
+
+    function choosePack(id) {
+      var pack = findPack(id);
+      if (!pack) return;
+      applyPack(pack);
+      settings.pack = pack.id;
+      saveSettings(settings);
+    }
+
+    function buildPackSelect() {
+      if (!els.inpPack) return;
+      els.inpPack.textContent = '';
+      allPacks.forEach(function (pack) {
+        var opt = document.createElement('option');
+        opt.value = pack.id;
+        opt.textContent = pack.title;
+        els.inpPack.appendChild(opt);
+      });
+      els.inpPack.value = findPack(settings.pack).id;
+    }
+
     /* ── Кадры ───────────────────────────────────────────────────────── */
     function frameSrc(index) {
-      return index >= 0 && index < frames.length ? frames[index].image : null;
+      return index >= 0 && index < activeFrames.length ? activeFrames[index].image : null;
     }
 
     function preload(index) {
@@ -147,7 +195,7 @@
     /* ── Панель ведущего ─────────────────────────────────────────────── */
     function buildHostList() {
       els.hostList.textContent = '';
-      frames.forEach(function (frame, i) {
+      activeFrames.forEach(function (frame, i) {
         var li = el('li', 'host__item');
         li.appendChild(el('span', 'host__num', String(i + 1)));
         li.appendChild(el('span', 'host__item-title', frame.title));
@@ -165,7 +213,7 @@
         items[i].classList.toggle('is-current', i === s.frameIndex && s.phase !== 'over');
         items[i].classList.toggle('is-done', i < s.frameIndex || (s.revealed && s.revealed.index === i));
       }
-      var frame = frames[s.frameIndex];
+      var frame = activeFrames[s.frameIndex];
       els.hostCurrent.textContent = frame ? frame.title + ' (' + frame.year + ')' : '—';
     }
 
@@ -314,12 +362,14 @@
       settings.time = time;
       settings.pass = pass;
       settings.runClock = !!els.inpRunClock.checked;
+      settings.pack = currentPack ? currentPack.id : settings.pack;
       saveSettings(settings);
       return settings;
     }
 
     function startGame() {
       var cfg = readForm();
+      if (els.inpPack) choosePack(els.inpPack.value);
       engine.configure({
         playerTimeMs: cfg.time * 1000,
         passDelayMs: cfg.pass * 1000,
@@ -510,6 +560,9 @@
       els.inpTime.value = settings.time;
       els.inpPass.value = settings.pass;
       els.inpRunClock.checked = !!settings.runClock;
+      buildPackSelect();
+      applyPack(findPack(settings.pack));
+      if (els.inpPack) els.inpPack.addEventListener('change', function () { choosePack(els.inpPack.value); });
       root.GameSound.setMuted(!!settings.muted);
       els.btnSound.textContent = settings.muted ? '🔇' : '🔊';
 

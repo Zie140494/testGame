@@ -14,7 +14,16 @@
 
   var settings = MovieUI.loadSettings();
 
-  var engine = MovieGameEngine.createEngine(frames, {
+  // тему выбирают на стартовом экране: берём её набор сразу, чтобы игра
+  // не мигнула фильмами на первом кадре
+  var allPacks = (typeof PACKS !== 'undefined' && PACKS.length) ? PACKS : [];
+  var startPack = allPacks[0];
+  for (var pi = 0; pi < allPacks.length; pi++) {
+    if (allPacks[pi].id === settings.pack) startPack = allPacks[pi];
+  }
+  var startFrames = startPack ? startPack.items : frames;
+
+  var engine = MovieGameEngine.createEngine(startFrames, {
     playerTimeMs: settings.time * 1000,
     passDelayMs: settings.pass * 1000,
     runClockDuringPass: settings.runClock

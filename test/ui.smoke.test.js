@@ -44,7 +44,7 @@ var document = window.document;
 // jsdom не грузит картинки — это не мешает логике
 window.HTMLImageElement.prototype.addEventListener = window.HTMLImageElement.prototype.addEventListener;
 
-['js/data.js', 'js/engine.js', 'js/sound.js'].forEach(function (file) {
+['js/data.js', 'js/packs.js', 'js/engine.js', 'js/sound.js'].forEach(function (file) {
   window.eval(fs.readFileSync(path.join(ROOT, file), 'utf8'));
 });
 
@@ -174,6 +174,41 @@ setTimeout(function () {
 
 setTimeout(function () {
   ok($('answer').hidden, 'ответ исчез через 5 секунд');
+
+  /* ── Темы игры ──────────────────────────────────────────────────────── */
+  console.log('\nТемы игры');
+  var packs = window.PACKS;
+  ok(Array.isArray(packs) && packs.length === 6, 'всего тем: 6');
+  ok($('inpPack') && $('inpPack').children.length === 6, 'в списке выбора 6 тем');
+
+  packs.forEach(function (pack) {
+    ok(pack.items.length === 50, 'тема «' + pack.title + '»: 50 карточек');
+    ok(pack.items.every(function (it) { return it.title && it.image; }), 'тема «' + pack.title + '»: у всех карточек есть ответ и картинка');
+  });
+
+  // меню -> выбор темы -> старт
+  key('Escape');
+  $('inpPack').value = 'flags';
+  $('inpPack').dispatchEvent(new window.Event('change', { bubbles: true }));
+  key('Escape');
+  ok(!$('game').hidden, 'игра снова идёт');
+  ok($('hostList').children.length === 50, 'в панели ведущего карточки новой темы');
+  ok($('stageFrame').className.indexOf('is-svg') >= 0, 'сцена переключилась на светлую подложку для SVG');
+  ok($('packLabel').textContent === 'Флаги', 'подпись темы на экране обновилась');
+  ok(window.__engine.getFrames().length === 50, 'движок получил набор из 50 флагов');
+
+  $('inpPack').value = 'apps';
+  $('inpPack').dispatchEvent(new window.Event('change', { bubbles: true }));
+  $('inpPack').value = 'landmarks';
+  $('inpPack').dispatchEvent(new window.Event('change', { bubbles: true }));
+  $('inpPack').value = 'animals';
+  $('inpPack').dispatchEvent(new window.Event('change', { bubbles: true }));
+  $('inpPack').value = 'food';
+  $('inpPack').dispatchEvent(new window.Event('change', { bubbles: true }));
+  $('inpPack').value = 'movies';
+  $('inpPack').dispatchEvent(new window.Event('change', { bubbles: true }));
+  ok($('stageFrame').className.indexOf('is-svg') < 0, 'для фототем подложка снова тёмная');
+
   console.log('\nПройдено: ' + passed + ', провалено: ' + failed);
   process.exit(failed === 0 ? 0 : 1);
 }, 5400);

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Кинокадр — угадай фильм</title>
-<link rel="stylesheet" href="css/styles.css?v=2">
+<title>Кинокадр — угадай фильм, блюдо, флаг или место</title>
+<link rel="stylesheet" href="css/styles.css?v=3">
 </head>
 <body>
 <div class="app" id="app">
@@ -13,10 +13,10 @@
   <main class="game" id="game" hidden>
 
     <header class="topbar">
-      <div class="topbar__progress">
-        <span class="topbar__label">Кадр</span>
-        <span class="topbar__counter" id="frameCounter">1 / 15</span>
-      </div>
+          <div class="topbar__progress">
+            <span class="topbar__label" id="packLabel">Фильмы</span>
+            <span class="topbar__counter" id="frameCounter">1 / 15</span>
+          </div>
       <div class="topbar__tools">
         <button class="tool" id="btnHost" type="button" title="Панель ведущего (H)">Ведущему <kbd>H</kbd></button>
         <button class="tool tool--icon" id="btnSound" type="button" title="Звук (M)" aria-label="Звук">🔊</button>
@@ -57,10 +57,10 @@
 
     <section class="stage">
       <div class="stage__frame" id="stageFrame">
-        <img class="stage__image" id="frameImage" alt="Кадр из фильма" draggable="false">
+        <img class="stage__image" id="frameImage" alt="Картинка для угадывания" draggable="false">
         <div class="stage__missing" id="frameMissing" hidden>
-          <strong>Кадр не найден</strong>
-          <span>Проверьте файл в папке assets/frames</span>
+          <strong>Картинка не найдена</strong>
+          <span>Проверьте файл в папке assets</span>
         </div>
 
         <div class="pass" id="passOverlay" hidden>
@@ -78,7 +78,7 @@
     <footer class="controls">
       <button class="btn btn--correct" id="btnCorrect" type="button">Верно <kbd>Enter</kbd></button>
       <button class="btn btn--pass" id="btnPass" type="button">Пас <kbd>Пробел</kbd></button>
-      <button class="btn btn--ghost" id="btnSkip" type="button">Пропустить кадр <kbd>N</kbd></button>
+      <button class="btn btn--ghost" id="btnSkip" type="button">Пропустить <kbd>N</kbd></button>
     </footer>
   </main>
 
@@ -93,7 +93,7 @@
       <span class="host__current-value" id="hostCurrent">—</span>
     </div>
     <ol class="host__list" id="hostList"></ol>
-    <p class="host__note">Список идёт от самых популярных фильмов к менее популярным.</p>
+    <p class="host__note" id="hostNote">Список идёт от лёгких ответов к сложным.</p>
   </aside>
 
   <!-- ══════════════════════ СТАРТ ══════════════════════ -->
@@ -101,11 +101,22 @@
     <div class="card card--wide">
       <h1 class="card__title">Кинокадр</h1>
       <p class="card__sub">
-        Два игрока, по минуте времени. Кадры идут от самых популярных фильмов к менее популярным.
+        Два игрока, по минуте времени. Карточки идут от лёгких ответов к сложным, тему выбираете вы.
         Ведущий жмёт <kbd>Enter</kbd>, если ответ верный, и <kbd>Пробел</kbd>, если игрок пасует.
       </p>
 
       <form class="form" id="startForm">
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Тема</span>
+            <select class="field__input" id="inpPack"></select>
+          </label>
+          <label class="field">
+            <span class="field__label">Время на игрока, сек</span>
+            <input class="field__input" id="inpTime" type="number" min="10" max="600" step="5" value="60">
+          </label>
+        </div>
+
         <div class="form__row">
           <label class="field">
             <span class="field__label">Игрок 1</span>
@@ -118,10 +129,6 @@
         </div>
 
         <div class="form__row">
-          <label class="field">
-            <span class="field__label">Время на игрока, сек</span>
-            <input class="field__input" id="inpTime" type="number" min="10" max="600" step="5" value="60">
-          </label>
           <label class="field">
             <span class="field__label">Пауза после «паса», сек</span>
             <input class="field__input" id="inpPass" type="number" min="0" max="30" step="1" value="5">
@@ -175,10 +182,11 @@
 
 <!-- ?v=N — номер версии: поднимайте его при правках файлов,
      иначе браузер может показать старую закешированную копию -->
-<script src="js/data.js?v=2"></script>
-<script src="js/engine.js?v=2"></script>
-<script src="js/sound.js?v=2"></script>
-<script src="js/ui.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/packs.js?v=3"></script>
+<script src="js/engine.js?v=3"></script>
+<script src="js/sound.js?v=3"></script>
+<script src="js/ui.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
