@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кинокадр — угадай фильм, блюдо, флаг или место</title>
+<link rel="stylesheet" href="css/styles.css?v=3">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ══════════════════════ ИГРОВОЙ ЭКРАН ══════════════════════ -->
+  <main class="game" id="game" hidden>
+
+    <header class="topbar">
+          <div class="topbar__progress">
+            <span class="topbar__label" id="packLabel">Фильмы</span>
+            <span class="topbar__counter" id="frameCounter">1 / 15</span>
+          </div>
+      <div class="topbar__tools">
+        <button class="tool" id="btnHost" type="button" title="Панель ведущего (H)">Ведущему <kbd>H</kbd></button>
+        <button class="tool tool--icon" id="btnSound" type="button" title="Звук (M)" aria-label="Звук">🔊</button>
+        <button class="tool tool--icon" id="btnFull" type="button" title="Во весь экран (F)" aria-label="Во весь экран">⛶</button>
+        <button class="tool tool--icon" id="btnPause" type="button" title="Пауза (P)" aria-label="Пауза">⏸</button>
+        <button class="tool tool--icon" id="btnRestart" type="button" title="Заново (R)" aria-label="Заново">⟳</button>
+      </div>
+    </header>
+
+    <div class="answer-slot">
+      <div class="answer" id="answer" hidden>
+        <span class="answer__tag" id="answerTag">верно</span>
+        <span class="answer__text" id="answerText">—</span>
+      </div>
+    </div>
+
+    <section class="players">
+      <article class="player" id="player0">
+        <div class="player__head">
+          <span class="player__badge">ходит</span>
+          <h2 class="player__name" id="name0">Игрок 1</h2>
+        </div>
+        <div class="player__time" id="time0">1:00.0</div>
+        <div class="player__bar"><div class="player__bar-fill" id="bar0"></div></div>
+        <div class="player__stats" id="stats0">✓ 0 · ⟲ 0</div>
+      </article>
+
+      <article class="player" id="player1">
+        <div class="player__head">
+          <span class="player__badge">ходит</span>
+          <h2 class="player__name" id="name1">Игрок 2</h2>
+        </div>
+        <div class="player__time" id="time1">1:00.0</div>
+        <div class="player__bar"><div class="player__bar-fill" id="bar1"></div></div>
+        <div class="player__stats" id="stats1">✓ 0 · ⟲ 0</div>
+      </article>
+    </section>
+
+    <section class="stage">
+      <div class="stage__frame" id="stageFrame">
+        <img class="stage__image" id="frameImage" alt="Картинка для угадывания" draggable="false">
+        <div class="stage__missing" id="frameMissing" hidden>
+          <strong>Картинка не найдена</strong>
+          <span>Проверьте файл в папке assets</span>
+        </div>
+
+        <div class="pass" id="passOverlay" hidden>
+          <div class="pass__title">Пас</div>
+          <div class="pass__count" id="passCount">5</div>
+          <div class="pass__hint">
+            Ход остаётся за <b id="passPlayer">Игрок 1</b>.<br>
+            Следующий кадр через <span id="passSeconds">5</span> с.
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <footer class="controls">
+      <button class="btn btn--correct" id="btnCorrect" type="button">Верно <kbd>Enter</kbd></button>
+      <button class="btn btn--pass" id="btnPass" type="button">Пас <kbd>Пробел</kbd></button>
+      <button class="btn btn--ghost" id="btnSkip" type="button">Пропустить <kbd>N</kbd></button>
+    </footer>
+  </main>
+
+  <!-- ══════════════════════ ПАНЕЛЬ ВЕДУЩЕГО ══════════════════════ -->
+  <aside class="host" id="hostPanel" hidden>
+    <div class="host__head">
+      <h2 class="host__title">Ведущему</h2>
+      <button class="host__close" id="btnHostClose" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <div class="host__current">
+      <span class="host__current-label">Текущий ответ</span>
+      <span class="host__current-value" id="hostCurrent">—</span>
+    </div>
+    <ol class="host__list" id="hostList"></ol>
+    <p class="host__note" id="hostNote">Список идёт от лёгких ответов к сложным.</p>
+  </aside>
+
+  <!-- ══════════════════════ СТАРТ ══════════════════════ -->
+  <div class="overlay" id="startScreen">
+    <div class="card card--wide">
+      <h1 class="card__title">Кинокадр</h1>
+      <p class="card__sub">
+        Два игрока, по минуте времени. Карточки идут от лёгких ответов к сложным, тему выбираете вы.
+        Ведущий жмёт <kbd>Enter</kbd>, если ответ верный, и <kbd>Пробел</kbd>, если игрок пасует.
+      </p>
+
+      <form class="form" id="startForm">
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Тема</span>
+            <select class="field__input" id="inpPack"></select>
+          </label>
+          <label class="field">
+            <span class="field__label">Время на игрока, сек</span>
+            <input class="field__input" id="inpTime" type="number" min="10" max="600" step="5" value="60">
+          </label>
+        </div>
+
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Игрок 1</span>
+            <input class="field__input" id="inpName1" type="text" maxlength="18" value="Игрок 1" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field__label">Игрок 2</span>
+            <input class="field__input" id="inpName2" type="text" maxlength="18" value="Игрок 2" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Пауза после «паса», сек</span>
+            <input class="field__input" id="inpPass" type="number" min="0" max="30" step="1" value="5">
+          </label>
+        </div>
+
+        <label class="check">
+          <input id="inpRunClock" type="checkbox" checked>
+          <span>Таймер идёт во время паузы после «паса»</span>
+        </label>
+
+        <button class="btn btn--start" id="btnStart" type="submit">Начать игру</button>
+      </form>
+
+      <div class="legend">
+        <div><kbd>Enter</kbd> — игрок угадал: ответ на экране, ход переходит</div>
+        <div><kbd>Пробел</kbd> — пас: ответ на экране, пауза 5 с, ход остаётся</div>
+        <div><kbd>P</kbd> — пауза · <kbd>N</kbd> — пропустить кадр · <kbd>R</kbd> — заново</div>
+        <div><kbd>H</kbd> — панель ведущего · <kbd>F</kbd> — весь экран · <kbd>M</kbd> — звук</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ ПАУЗА ══════════════════════ -->
+  <div class="overlay" id="pauseScreen" hidden>
+    <div class="card">
+      <h2 class="card__title">Пауза</h2>
+      <p class="card__sub">Таймеры остановлены.</p>
+      <div class="card__actions">
+        <button class="btn btn--start" id="btnResume" type="button">Продолжить <kbd>P</kbd></button>
+        <button class="btn btn--ghost" id="btnPauseMenu" type="button">В меню</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ ФИНАЛ ══════════════════════ -->
+  <div class="overlay" id="endScreen" hidden>
+    <div class="card">
+      <div class="end__trophy" id="endTrophy">🏆</div>
+      <h2 class="card__title" id="endTitle">Победитель</h2>
+      <p class="card__sub" id="endText">—</p>
+      <div class="end__stats" id="endStats"></div>
+      <div class="card__actions">
+        <button class="btn btn--start" id="btnAgain" type="button">Реванш <kbd>R</kbd></button>
+        <button class="btn btn--ghost" id="btnMenu" type="button">В меню</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ?v=N — номер версии: поднимайте его при правках файлов,
+     иначе браузер может показать старую закешированную копию -->
+<script src="js/data.js?v=3"></script>
+<script src="js/packs.js?v=3"></script>
+<script src="js/engine.js?v=3"></script>
+<script src="js/sound.js?v=3"></script>
+<script src="js/ui.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
+</body>
+</html>
